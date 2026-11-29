@@ -26,6 +26,8 @@ The test project is a standalone executable harness, not an xUnit/NUnit/MSTest p
 
 The metadata reader supports readable seekable and non-seekable streams. When the stream cannot seek, file size is reported as `-1`; the parser still reports the fixed header length and validates structural fields that do not require file-size bounds.
 
-## CI
+## CI status
 
-GitHub Actions restores and builds the test project, then runs the validation harness on pushes and pull requests targeting `main`. The obsolete Windows desktop packaging workflow was removed because this repository is a .NET console/static-analysis tool, not a WPF or Windows Forms application.
+GitHub Actions run `46260911033` completed successfully on the fix branch. The restore, build, and executable validation steps all passed. The added regression case covers a non-seekable stream.
+
+The CI workflow runs on pushes and pull requests targeting `main`. The obsolete Windows desktop packaging workflow was removed because this repository is a .NET console/static-analysis tool, not a WPF or Windows Forms application.
