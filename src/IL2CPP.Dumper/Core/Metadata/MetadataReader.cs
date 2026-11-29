@@ -32,13 +32,10 @@ public sealed class MetadataReader : IMetadataParser
 
     public MetadataDocument Parse(Stream input)
     {
-        if (input is null)
-            throw new ArgumentNullException(nameof(input));
+        ArgumentNullException.ThrowIfNull(input);
 
         if (!input.CanRead)
-            throw new InvalidOperationException(
-                "Metadata stream is not readable."
-            );
+            throw new InvalidOperationException("Metadata stream is not readable.");
 
         long fileSize = input.CanSeek ? input.Length : -1;
 
@@ -60,9 +57,6 @@ public sealed class MetadataReader : IMetadataParser
 
         int version = ReadInt32(reader);
 
-      MetadataVersionProfile profile =
-      MetadataVersionProfile.FromVersion(version);
-
         if (version < 16 || version > 1000)
         {
             throw new InvalidDataException(
@@ -70,9 +64,7 @@ public sealed class MetadataReader : IMetadataParser
             );
         }
 
-        var sections = new List<MetadataSection>(
-            BaseSectionNames.Length
-        );
+        var sections = new List<MetadataSection>(BaseSectionNames.Length);
 
         foreach (string name in BaseSectionNames)
         {
@@ -97,17 +89,11 @@ public sealed class MetadataReader : IMetadataParser
             );
         }
 
-        var header = new MetadataHeader(
-            magic,
-            version,
-            sections
-        );
-
         return new MetadataDocument(
             Magic: magic,
             Version: version,
             FileSize: fileSize,
-            HeaderBytesRead: checked((int)input.Position),
+            HeaderBytesRead: checked(8 + (BaseSectionNames.Length * 8)),
             Parsed: true,
             Sections: sections
         );
@@ -144,40 +130,27 @@ public sealed class MetadataReader : IMetadataParser
         {
             throw new InvalidDataException(
                 $"Section '{name}' exceeds the file: " +
-                $"offset={offset}, size={sizeOrCount}, " +
-                $"fileSize={fileSize}."
+                $"offset={offset}, size={sizeOrCount}, fileSize={fileSize}."
             );
         }
     }
 
     private static uint ReadUInt32(BinaryReader reader)
     {
-        Span<byte> buffer = stackalloc byte[sizeof(uint)];
+        byte[] buffer = reader.ReadBytes(sizeof(uint));
 
-        int read = reader.Read(buffer);
-
-        if (read != sizeof(uint))
-        {
-            throw new InvalidDataException(
-                "Unexpected end of metadata file."
-            );
-        }
+        if (buffer.Length != sizeof(uint))
+            throw new InvalidDataException("Unexpected end of metadata file.");
 
         return BinaryPrimitives.ReadUInt32LittleEndian(buffer);
     }
 
     private static int ReadInt32(BinaryReader reader)
     {
-        Span<byte> buffer = stackalloc byte[sizeof(int)];
+        byte[] buffer = reader.ReadBytes(sizeof(int));
 
-        int read = reader.Read(buffer);
-
-        if (read != sizeof(int))
-        {
-            throw new InvalidDataException(
-                "Unexpected end of metadata file."
-            );
-        }
+        if (buffer.Length != sizeof(int))
+            throw new InvalidDataException("Unexpected end of metadata file.");
 
         return BinaryPrimitives.ReadInt32LittleEndian(buffer);
     }
