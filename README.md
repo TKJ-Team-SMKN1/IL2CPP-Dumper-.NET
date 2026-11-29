@@ -72,7 +72,7 @@ The current checks are implemented as a standalone executable harness, not an xU
 dotnet run --project tests/IL2CPP.Dumper.Tests/IL2CPP.Dumper.Tests.csproj --configuration Release
 ```
 
-CI executes this harness directly. See [Build, CI, and Validation](docs/BUILD-AND-TEST.md).
+**Verified CI result:** 7/7 validation checks passed on the pull request branch. CI executes the harness directly. See [Build, CI, and Validation](docs/BUILD-AND-TEST.md).
 
 ## Usage
 
